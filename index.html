@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>二手車收車平台 - 車輛登打介面</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts Noto Sans TC -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Font Awesome 圖示 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            orange: '#f39c12',
+                            orangeHover: '#e08e0b',
+                            blue: '#0073b7',
+                            blueHover: '#005b92',
+                            red: '#dd4b39',
+                            redHover: '#c23321',
+                            grayBg: '#e9ecef',
+                            border: '#d2d6de'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f4f6f9;
+            color: #333333;
+            font-size: 14px;
+        }
+        /* 傳統後台表單輸入框樣式微調 */
+        .form-control {
+            width: 100%;
+            border: 1px solid #d2d6de;
+            border-radius: 3px;
+            padding: 6px 10px;
+            font-size: 14px;
+            line-height: 1.42857143;
+            color: #333;
+            background-color: #fff;
+            transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+        }
+        .form-control:focus {
+            border-color: #3c8dbc;
+            outline: 0;
+            box-shadow: 0 0 0 2px rgba(60, 141, 188, 0.15);
+        }
+        .form-control[readonly], .form-control.bg-gray-readonly {
+            background-color: #e9ecef;
+            color: #495057;
+        }
+        .section-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #222;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e5e5e5;
+            margin-bottom: 16px;
+        }
+        .form-row-divider {
+            border-bottom: 1px solid #f0f0f0;
+            padding-bottom: 14px;
+            margin-bottom: 14px;
+        }
+        .form-label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+            font-size: 13px;
+            display: block;
+        }
+        .hint-red {
+            color: #dd4b39;
+            font-size: 12px;
+            margin-top: 4px;
+            line-height: 1.3;
+        }
+        /* 按鈕樣式 */
+        .btn-orange {
+            background-color: #f39c12;
+            color: #fff;
+            border: 1px solid #e08e0b;
+            border-radius: 3px;
+            padding: 6px 12px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: background-color 0.15s;
+            white-space: nowrap;
+        }
+        .btn-orange:hover {
+            background-color: #e08e0b;
+        }
+        .btn-blue {
+            background-color: #0073b7;
+            color: #fff;
+            border: 1px solid #0066a1;
+            border-radius: 3px;
+            transition: background-color 0.15s;
+        }
+        .btn-blue:hover {
+            background-color: #005b92;
+        }
+        .btn-red {
+            background-color: #dd4b39;
+            color: #fff;
+            border: 1px solid #d73925;
+            border-radius: 3px;
+            transition: background-color 0.15s;
+        }
+        .btn-red:hover {
+            background-color: #c23321;
+        }
+        .btn-white {
+            background-color: #fff;
+            color: #333;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            transition: background-color 0.15s;
+        }
+        .btn-white:hover {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body class="py-4 px-2 sm:px-4 md:px-6">
+
+    <!-- 主容器 -->
+    <div class="max-w-[1280px] mx-auto bg-white shadow-sm border border-gray-200 rounded-sm overflow-hidden">
+        
+        <!-- 頂部紅色提醒 -->
+        <div class="px-5 py-3 border-b border-gray-200 bg-white">
+            <p class="text-[#dd4b39] font-medium text-sm">提醒：* 為必填欄位。</p>
+        </div>
+
+        <form id="carForm" class="p-5 space-y-8" onsubmit="return false;">
+
+            <!-- 1. 車輛規格 -->
+            <section>
+                <h2 class="section-title">車輛規格</h2>
+                
+                <!-- 第一行：車牌/編號、另一車牌、*品牌、*型號 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 form-row-divider items-start">
+                    <!-- 車牌/編號 -->
+                    <div class="flex flex-col">
+                        <label class="form-label" for="plateNumber">車牌/編號</label>
+                        <input type="text" id="plateNumber" class="form-control bg-gray-readonly" value="9955-KK" placeholder="請輸入車牌">
+                        <p class="hint-red">輸入車牌會自動帶入車主資料 無法使用特殊符號'與"</p>
+                    </div>
+                    <!-- 另一車牌 -->
+                    <div class="flex flex-col">
+                        <label class="form-label" for="altPlateNumber">另一車牌</label>
+                        <input type="text" id="altPlateNumber" class="form-control" placeholder="">
+                        <p class="hint-red">有換車牌可輸入在此，也可以被系統搜尋到。</p>
+                    </div>
+                    <!-- *品牌 -->
+                    <div class="flex flex-col">
+                        <label class="form-label" for="brand"><span class="text-[#dd4b39] mr-0.5">*</span>品牌</label>
+                        <select id="brand" class="form-control" required>
+                            <option value="MAZDA" selected>MAZDA</option>
+                            <option value="TOYOTA">TOYOTA</option>
+                            <option value="HONDA">HONDA</option>
+                            <option value="NISSAN">NISSAN</option>
+                            <option value="FORD">FORD</option>
+                            <option value="BMW">BMW</option>
+                            <option value="BENZ">BENZ</option>
+                            <option value="VOLKSWAGEN">VOLKSWAGEN</option>
+                            <option value="CUSTOM">自填</option>
+                        </select>
+                        <input type="text" id="brandCustom" class="form-control mt-2 hidden" placeholder="請自行輸入品牌名稱">
+                        <p class="hint-red">找不到品牌可選擇『自填』，自行新增</p>
+                    </div>
+                    <!-- *型號 -->
+                    <div class="flex flex-col">
+                        <label class="form-label" for="model"><span class="text-[#dd4b39] mr-0.5">*</span>型號</label>
+                        <select id="model" class="form-control" required>
+                            <option value="CX-5" selected>CX-5</option>
+                            <option value="CX-3">CX-3</option>
+                            <option value="CX-30">CX-30</option>
+                            <option value="Mazda3">Mazda3</option>
+                            <option value="Mazda6">Mazda6</option>
+                            <option value="CUSTOM">自填</option>
+                        </select>
+                        <input type="text" id="modelCustom" class="form-control mt-2 hidden" placeholder="請自行輸入型號名稱">
+                        <p class="hint-red">找不到型號請選『自填』，可自行填寫車型</p>
+                    </div>
+                </div>
+
+                <!-- 第二行：出廠年份、汽車種類、車色、乘客數 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 form-row-divider items-start">
+                    <div class="flex flex-col">
+                        <label class="form-label" for="manufactureYear">出廠年份</label>
+                        <select id="manufactureYear" class="form-control">
+                            <!-- JS 動態產生 2000~2026 -->
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="carType">汽車種類</label>
+                        <select id="carType" class="form-control">
+                            <option value="休旅車" selected>休旅車</option>
+                            <option value="轎車">轎車</option>
+                            <option value="掀背車">掀背車</option>
+                            <option value="貨車">貨車</option>
+                            <option value="跑車">跑車</option>
+                            <option value="旅行車">旅行車</option>
+                            <option value="箱型車">箱型車</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="carColor">車色</label>
+                        <input type="text" id="carColor" class="form-control" value="白">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="passengers">乘客數</label>
+                        <select id="passengers" class="form-control">
+                            <option value="2人">2人</option>
+                            <option value="4人">4人</option>
+                            <option value="5人" selected>5人</option>
+                            <option value="7人">7人</option>
+                            <option value="8人">8人</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 第三行：車門數、排氣量(L)、變速系統、驅動方式 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 form-row-divider items-start">
+                    <div class="flex flex-col">
+                        <label class="form-label" for="doors">車門數</label>
+                        <select id="doors" class="form-control">
+                            <option value="二門">二門</option>
+                            <option value="三門">三門</option>
+                            <option value="四門">四門</option>
+                            <option value="五門" selected>五門</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="displacement">排氣量(L)</label>
+                        <input type="text" id="displacement" class="form-control" value="2">
+                        <p class="hint-red">請寫例如2.0</p>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="transmission">變速系統</label>
+                        <select id="transmission" class="form-control">
+                            <option value="" selected>請選擇</option>
+                            <option value="自排">自排</option>
+                            <option value="手排">手排</option>
+                            <option value="手自排">手自排</option>
+                            <option value="CVT">CVT</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="driveType">驅動方式</label>
+                        <select id="driveType" class="form-control">
+                            <option value="" selected>請選擇</option>
+                            <option value="前驅">前驅</option>
+                            <option value="後驅">後驅</option>
+                            <option value="四驅">四驅</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 第四行：燃料系統、車身號碼、引擎號碼、出廠日期 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 items-start">
+                    <div class="flex flex-col">
+                        <label class="form-label" for="fuelType">燃料系統</label>
+                        <select id="fuelType" class="form-control">
+                            <option value="" selected>請選擇</option>
+                            <option value="汽油">汽油</option>
+                            <option value="柴油">柴油</option>
+                            <option value="油電混合">油電混合</option>
+                            <option value="純電">純電</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="vinNumber">車身號碼</label>
+                        <input type="text" id="vinNumber" class="form-control" value="882929083782">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="engineNumber">引擎號碼</label>
+                        <input type="text" id="engineNumber" class="form-control" placeholder="">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="manufactureDate">出廠日期</label>
+                        <div class="flex">
+                            <span class="inline-flex items-center px-3 bg-[#eeeeee] border border-r-0 border-[#d2d6de] rounded-l text-gray-600">
+                                <i class="fa-regular fa-calendar"></i>
+                            </span>
+                            <input type="date" id="manufactureDate" class="form-control bg-gray-readonly rounded-l-none" value="2020-06-03">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. 收車資訊 -->
+            <section class="pt-4">
+                <h2 class="section-title">收車資訊</h2>
+
+                <!-- 第一行：收車單編號、公里數、車輛地、發票進項價 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 form-row-divider items-start">
+                    <div class="flex flex-col">
+                        <label class="form-label" for="orderId">收車單編號</label>
+                        <input type="text" id="orderId" class="form-control" value="20260623001">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="mileage">公里數</label>
+                        <input type="number" id="mileage" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="location">車輛地</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="location" class="form-control flex-1 min-w-0">
+                                <option value="新莊店" selected>新莊店</option>
+                                <option value="士林店">士林店</option>
+                                <option value="內湖店">內湖店</option>
+                                <option value="桃園店">桃園店</option>
+                            </select>
+                            <button type="button" class="btn-orange shrink-0" onclick="showToast('開啟「車輛地」設定視窗')">設定</button>
+                            <button type="button" class="btn-orange px-2.5 shrink-0" title="重新整理" onclick="showToast('已重新整理車輛地清單')">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="invoiceInputPrice">發票進項價</label>
+                        <input type="number" id="invoiceInputPrice" class="form-control" value="0" min="0">
+                    </div>
+                </div>
+
+                <!-- 第二行：車輛來源、權威價、成交價、上架狀態 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 form-row-divider items-start">
+                    <div class="flex flex-col">
+                        <label class="form-label" for="source">車輛來源</label>
+                        <select id="source" class="form-control">
+                            <option value="" selected>請選擇</option>
+                            <option value="自售">自售</option>
+                            <option value="車商調車">車商調車</option>
+                            <option value="拍賣場">拍賣場</option>
+                            <option value="舊換新">舊換新</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="authorityPrice">權威價</label>
+                        <input type="number" id="authorityPrice" class="form-control" value="0" min="0">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="dealPrice">成交價</label>
+                        <input type="number" id="dealPrice" class="form-control font-medium text-blue-900" value="220000" min="0">
+                    </div>
+                    <div class="flex flex-col">
+                        <label class="form-label" for="listingStatus">上架狀態</label>
+                        <select id="listingStatus" class="form-control">
+                            <option value="待整理">待整理</option>
+                            <option value="結清入庫" selected>結清入庫</option>
+                            <option value="已上架">已上架</option>
+                            <option value="已售出">已售出</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 第三行：採購者 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4 items-start">
+                    <div class="flex flex-col">
+                        <label class="form-label" for="purchaser">採購者</label>
+                        <div class="flex items-center gap-1.5">
+                            <select id="purchaser" class="form-control flex-1 min-w-0">
+                                <option value="士林店小華" selected>士林店小華</option>
+                                <option value="新莊店阿明">新莊店阿明</option>
+                                <option value="內湖店大偉">內湖店大偉</option>
+                            </select>
+                            <button type="button" class="btn-orange shrink-0" onclick="showToast('開啟「採購者」設定視窗')">設定</button>
+                            <button type="button" class="btn-orange px-2.5 shrink-0" title="重新整理" onclick="showToast('已重新整理採購者清單')">
+                                <i class="fa-solid fa-rotate-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 新增：車輛細部狀況 -->
+            <section class="pt-4">
+                <h2 class="section-title">車輛細部狀況</h2>
+
+                <!-- 子區域 1：車輛配備 -->
+                <div class="mb-8 pb-6 border-b border-gray-200">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-[#0044a8] font-bold text-[15px]">車輛配備</h3>
+                            <span id="equipCountBadge" class="text-xs bg-blue-50 text-[#0073b7] border border-blue-200 px-2 py-0.5 rounded font-medium">已選 0 / 0 項</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="equipSelectAllBtn" class="btn-white px-2.5 py-1 text-xs">全選</button>
+                            <button type="button" id="equipDeselectAllBtn" class="btn-white px-2.5 py-1 text-xs">取消全選</button>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-5">
+                        <!-- 行車安全類 -->
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-600 mb-3 pb-1 border-b border-gray-100">行車安全類</h4>
+                            <div id="equipSafetyContainer" class="flex flex-col gap-2 text-sm"></div>
+                        </div>
+                        <!-- 影音內裝類 -->
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-600 mb-3 pb-1 border-b border-gray-100">影音內裝類</h4>
+                            <div id="equipMediaContainer" class="flex flex-col gap-2 text-sm"></div>
+                        </div>
+                        <!-- 外觀視覺類 -->
+                        <div>
+                            <h4 class="text-sm font-medium text-gray-600 mb-3 pb-1 border-b border-gray-100">外觀視覺類</h4>
+                            <div id="equipExteriorContainer" class="flex flex-col gap-2 text-sm"></div>
+                        </div>
+                    </div>
+                    <!-- 新增其他配備項目 -->
+                    <div class="flex flex-col sm:flex-row gap-2 max-w-xl">
+                        <input type="text" id="newEquipItemInput" class="form-control flex-1" placeholder="輸入新項目名稱">
+                        <button type="button" id="addEquipItemBtn" class="btn-orange px-4 py-2 sm:py-1.5">新增其他項目</button>
+                    </div>
+                </div>
+
+                <!-- 子區域 2：本車保證 -->
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div class="flex items-center gap-2">
+                            <h3 class="text-[#0044a8] font-bold text-[15px]">本車保證</h3>
+                            <span id="warrantyCountBadge" class="text-xs bg-blue-50 text-[#0073b7] border border-blue-200 px-2 py-0.5 rounded font-medium">已選 0 / 0 項</span>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" id="warrantySelectAllBtn" class="btn-white px-2.5 py-1 text-xs">全選</button>
+                            <button type="button" id="warrantyDeselectAllBtn" class="btn-white px-2.5 py-1 text-xs">取消全選</button>
+                        </div>
+                    </div>
+                    <div id="warrantyContainer" class="flex flex-col gap-3 text-sm mb-5"></div>
+                    <!-- 新增保證項目 -->
+                    <div class="flex flex-col sm:flex-row gap-2 max-w-xl">
+                        <input type="text" id="newWarrantyItemInput" class="form-control flex-1" placeholder="輸入新保證項目名稱">
+                        <button type="button" id="addWarrantyItemBtn" class="btn-orange px-4 py-2 sm:py-1.5">新增保證項目</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. 圖片上傳與車籍資料 -->
+            <section class="pt-4">
+                <p class="hint-red mb-3">照片只能上傳最多十張，且照片上傳後，照片預設放大後寬800，程式會自動壓在1M以下</p>
+                
+                <!-- 藍色橫幅圖片上傳區塊 -->
+                <div class="bg-[#0077be] px-4 py-3 rounded-sm flex flex-wrap items-center gap-3 mb-4">
+                    <span class="text-white font-medium text-sm">圖片</span>
+                    <button type="button" class="btn-white px-3 py-1.5 text-sm font-medium flex items-center gap-1.5 shadow-sm" onclick="document.getElementById('imageUploadInput').click()">
+                        <i class="fa-solid fa-arrow-up-from-bracket text-gray-600"></i> 我要上傳
+                    </button>
+                    <input type="file" id="imageUploadInput" accept="image/*" multiple class="hidden">
+                    <span id="imageCountBadge" class="text-white text-xs bg-black/20 px-2 py-0.5 rounded ml-auto">已上傳 0 / 10 張</span>
+                </div>
+
+                <!-- 圖片縮圖預覽區 -->
+                <div id="imagePreviewContainer" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3 mb-6 empty:hidden"></div>
+
+                <!-- 上傳圖片規範說明 -->
+                <div class="flex flex-col sm:flex-row sm:items-start gap-2 mb-6 pb-5 border-b border-gray-200">
+                    <label class="form-label sm:w-36 shrink-0">上傳圖片規範說明</label>
+                    <div class="flex-1 max-w-2xl">
+                        <button type="button" class="btn-orange mb-2" onclick="showToast('已儲存圖片規範說明設定')">設定</button>
+                        <textarea id="imageGuideline" rows="3" class="form-control bg-gray-readonly">採購注意請上傳行照與車輛外觀五張與內裝五張</textarea>
+                    </div>
+                </div>
+
+                <!-- 車籍資料 -->
+                <div class="mb-6">
+                    <h3 class="font-bold text-gray-800 mb-3 text-[15px]">車籍資料</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-y-2.5 gap-x-4 text-sm">
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>行照</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>領牌登記書</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>保養紀錄</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>出廠證明</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>備用鑰匙</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" class="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500">
+                            <span>CARFAX 認證報告</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 其他項目 -->
+                <div class="mb-6">
+                    <div class="text-xs text-gray-500 mb-2">其他項目</div>
+                    <div id="otherItemsContainer" class="flex flex-wrap gap-x-4 gap-y-2.5 mb-3 text-sm">
+                        <!-- JS 動態渲染預設核取方塊 -->
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                        <input type="text" id="newOtherItemInput" class="form-control flex-1" placeholder="輸入新項目名稱">
+                        <button type="button" id="addOtherItemBtn" class="btn-orange px-4 py-2 sm:py-1.5">新增其他項目</button>
+                    </div>
+                </div>
+
+                <!-- 其他備註 -->
+                <div>
+                    <h3 class="font-bold text-gray-800 mb-2 text-[15px]">其他備註</h3>
+                    <textarea id="otherNotes" rows="3" class="form-control" placeholder="請輸入其他備註事項..."></textarea>
+                </div>
+            </section>
+
+            <!-- 4. 收車相關成本 -->
+            <section class="pt-4">
+                <h2 class="section-title">收車相關成本</h2>
+
+                <!-- 第一列：收車成本、發票日期、發票號碼 -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-x-6 gap-y-4 form-row-divider items-center">
+                    <div class="lg:col-span-5 flex flex-col sm:flex-row sm:items-center gap-2">
+                        <label class="form-label sm:w-24 shrink-0">收車成本</label>
+                        <div class="flex-1 flex flex-col sm:flex-row sm:items-center gap-2">
+                            <input type="number" id="acquisitionCost" class="form-control bg-gray-readonly sm:w-44 font-medium" value="220000" readonly>
+                            <span class="hint-red m-0">這裡會抓取成交價欄位的數值</span>
+                        </div>
+                    </div>
+                    <div class="lg:col-span-4 flex flex-col sm:flex-row sm:items-center gap-2">
+                        <label class="form-label sm:w-20 shrink-0">發票日期</label>
+                        <div class="flex-1 flex">
+                            <span class="inline-flex items-center px-3 bg-[#eeeeee] border border-r-0 border-[#d2d6de] rounded-l text-gray-600">
+                                <i class="fa-regular fa-calendar"></i>
+                            </span>
+                            <input type="date" id="invoiceDate" class="form-control bg-gray-readonly rounded-l-none">
+                        </div>
+                    </div>
+                    <div class="lg:col-span-3 flex flex-col sm:flex-row sm:items-center gap-2">
+                        <label class="form-label sm:w-20 shrink-0">發票號碼</label>
+                        <div class="flex-1">
+                            <input type="text" id="invoiceNumber" class="form-control" placeholder="">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 新增成本按鈕 -->
+                <div class="flex justify-end mb-2">
+                    <button type="button" id="addCostRowBtn" class="btn-orange px-4">新增成本</button>
+                </div>
+
+                <!-- 收車以外成本表格 -->
+                <div class="flex flex-col md:flex-row md:items-start gap-2 mb-5">
+                    <label class="form-label md:w-32 shrink-0">收車以外成本</label>
+                    <div class="flex-1 overflow-x-auto">
+                        <table class="w-full border-collapse border border-gray-200 text-sm">
+                            <thead>
+                                <tr class="bg-gray-50 text-gray-700 font-semibold">
+                                    <th class="border border-gray-200 px-3 py-2 text-center w-[42%]">名稱</th>
+                                    <th class="border border-gray-200 px-3 py-2 text-center w-[38%]">小計</th>
+                                    <th class="border border-gray-200 px-3 py-2 text-center w-[20%]">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="extraCostsBody">
+                                <!-- 預設一列：左後輪更換 / 2000 -->
+                                <tr class="bg-[#f4f4f4]">
+                                    <td class="border border-gray-200 p-2">
+                                        <input type="text" class="form-control cost-name" value="左後輪更換" placeholder="輸入成本項目名稱">
+                                    </td>
+                                    <td class="border border-gray-200 p-2">
+                                        <input type="number" class="form-control cost-subtotal" value="2000" min="0" placeholder="0">
+                                    </td>
+                                    <td class="border border-gray-200 p-2 text-center">
+                                        <button type="button" class="btn-red px-3 py-1 text-xs delete-cost-btn">刪除</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 收車以外成本總計 -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2 mb-4 pb-4 border-b border-gray-100">
+                    <label class="form-label sm:w-32 shrink-0">收車以外成本總計</label>
+                    <div class="w-full sm:w-56">
+                        <input type="number" id="extraCostsTotal" class="form-control bg-gray-readonly font-medium" value="2000" readonly>
+                    </div>
+                </div>
+
+                <!-- 收車所有成本總計 -->
+                <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+                    <label class="form-label sm:w-32 shrink-0">收車所有成本總計</label>
+                    <div class="w-full sm:w-56">
+                        <input type="number" id="grandTotalCost" class="form-control bg-gray-readonly font-bold text-gray-900" value="222000" readonly>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 底部置中操作按鈕列 -->
+            <div class="pt-6 pb-2 border-t border-gray-200 flex flex-wrap justify-center items-center gap-3">
+                <button type="button" class="btn-white px-8 py-2 text-sm font-medium min-w-[140px]" onclick="showToast('已返回列表頁')">回列表頁</button>
+                <button type="button" id="saveDataBtn" class="btn-blue px-8 py-2 text-sm font-medium min-w-[140px]">儲存資料</button>
+                <button type="button" id="deleteDataBtn" class="btn-red px-8 py-2 text-sm font-medium min-w-[140px]">刪除</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- 自訂 Toast 提示訊息 -->
+    <div id="toastContainer" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- 自訂確認 Modal (取代 confirm) -->
+    <div id="confirmModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded shadow-lg max-w-sm w-full overflow-hidden">
+            <div class="px-5 py-3 border-b border-gray-200 font-bold text-gray-800 flex items-center gap-2">
+                <i class="fa-solid fa-triangle-exclamation text-[#dd4b39]"></i> 確認刪除
+            </div>
+            <div class="p-5 text-sm text-gray-700" id="confirmModalMessage">
+                確定要刪除此筆收車資料嗎？刪除後將無法復原。
+            </div>
+            <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end gap-2">
+                <button type="button" id="confirmCancelBtn" class="btn-white px-4 py-1.5 text-sm">取消</button>
+                <button type="button" id="confirmOkBtn" class="btn-red px-4 py-1.5 text-sm">確定刪除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 自訂儲存摘要 Modal -->
+    <div id="saveSummaryModal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded shadow-lg max-w-lg w-full overflow-hidden">
+            <div class="px-5 py-3 border-b border-gray-200 font-bold text-gray-800 flex items-center gap-2">
+                <i class="fa-solid fa-circle-check text-[#00a65a]"></i> 資料儲存成功 - 細部狀況摘要
+            </div>
+            <div class="p-5 text-sm text-gray-700 space-y-4 max-h-[65vh] overflow-y-auto" id="saveSummaryContent"></div>
+            <div class="px-5 py-3 bg-gray-50 border-t border-gray-200 flex justify-end">
+                <button type="button" id="saveSummaryCloseBtn" class="btn-blue px-5 py-1.5 text-sm">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ===== 初始化與基礎資料 =====
+        document.addEventListener('DOMContentLoaded', () => {
+            initManufactureYears();
+            initBrandModelCustomToggle();
+            initVehicleDetails();
+            initOtherItems();
+            initImageUpload();
+            initCostCalculations();
+            initActionButtons();
+        });
+
+        // 1. 出廠年份選單初始化 (2000~2026，預設 2020)
+        function initManufactureYears() {
+            const yearSelect = document.getElementById('manufactureYear');
+            if (!yearSelect) return;
+            yearSelect.innerHTML = '';
+            for (let y = 2026; y >= 2000; y--) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                if (y === 2020) opt.selected = true;
+                yearSelect.appendChild(opt);
+            }
+        }
+
+        // 2. 品牌與型號「自填」輸入框切換
+        function initBrandModelCustomToggle() {
+            const toggleCustom = (selectId, customId) => {
+                const sel = document.getElementById(selectId);
+                const cus = document.getElementById(customId);
+                if (!sel || !cus) return;
+                sel.addEventListener('change', () => {
+                    if (sel.value === 'CUSTOM') {
+                        cus.classList.remove('hidden');
+                        cus.focus();
+                    } else {
+                        cus.classList.add('hidden');
+                    }
+                });
+            };
+            toggleCustom('brand', 'brandCustom');
+            toggleCustom('model', 'modelCustom');
+        }
+
+        // 2.5 車輛細部狀況（車輛配備與本車保證）初始化與動態新增（全部預設未勾選）
+        function initVehicleDetails() {
+            const safetyItems = [
+                { name: 'ABS防鎖死', checked: false },
+                { name: 'ACC主動跟車', checked: false },
+                { name: 'i-key', checked: false },
+                { name: 'keyless免鑰系統', checked: false },
+                { name: '中控鎖', checked: false },
+                { name: '倒車雷達', checked: false },
+                { name: '倒車顯影', checked: false },
+                { name: '備胎', checked: false },
+                { name: '兒童安全椅固定裝置', checked: false },
+                { name: '兒童安全鎖', checked: false },
+                { name: '動態穩定系統', checked: false },
+                { name: '多功能方向盤', checked: false },
+                { name: '安全氣囊', checked: false },
+                { name: '定速', checked: false },
+                { name: '循跡防滑', checked: false },
+                { name: '感應式雨刷', checked: false },
+                { name: '煞車輔助系統', checked: false },
+                { name: '盲點偵測', checked: false },
+                { name: '胎壓偵測', checked: false }
+            ];
+
+            const mediaItems = [
+                { name: 'AUX孔', checked: false },
+                { name: 'CD', checked: false },
+                { name: 'USB孔', checked: false },
+                { name: 'VCD', checked: false },
+                { name: '恆溫空調', checked: false },
+                { name: '抬頭顯示器', checked: false },
+                { name: '數位電視', checked: false },
+                { name: '液晶螢幕', checked: false },
+                { name: '皮椅', checked: false },
+                { name: '藍芽', checked: false },
+                { name: '音響主機', checked: false },
+                { name: '點菸器', checked: false }
+            ];
+
+            const exteriorItems = [
+                { name: 'HID頭燈', checked: false },
+                { name: 'LED尾燈', checked: false },
+                { name: 'LED日行燈', checked: false },
+                { name: '全景天窗', checked: false },
+                { name: '空力套件', checked: false },
+                { name: '車頂行車架', checked: false },
+                { name: '鋁圈', checked: false },
+                { name: '電動天窗', checked: false },
+                { name: '電動尾門', checked: false }
+            ];
+
+            function renderEquipList(containerId, items) {
+                const container = document.getElementById(containerId);
+                items.forEach(item => {
+                    container.appendChild(createEquipCheckbox(item.name, item.checked, false));
+                });
+            }
+
+            function updateEquipCount() {
+                const all = document.querySelectorAll('#equipSafetyContainer input[type="checkbox"], #equipMediaContainer input[type="checkbox"], #equipExteriorContainer input[type="checkbox"]');
+                const checked = Array.from(all).filter(cb => cb.checked).length;
+                document.getElementById('equipCountBadge').textContent = `已選 ${checked} / ${all.length} 項`;
+            }
+
+            function updateWarrantyCount() {
+                const all = document.querySelectorAll('#warrantyContainer input[type="checkbox"]');
+                const checked = Array.from(all).filter(cb => cb.checked).length;
+                document.getElementById('warrantyCountBadge').textContent = `已選 ${checked} / ${all.length} 項`;
+            }
+
+            function createEquipCheckbox(name, checked = false, isCustom = false) {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2';
+
+                const label = document.createElement('label');
+                label.className = 'inline-flex items-center gap-2 cursor-pointer select-none flex-1';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = checked;
+                cb.dataset.label = name;
+                cb.className = 'w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 accent-[#0073b7]';
+                cb.addEventListener('change', updateEquipCount);
+                const span = document.createElement('span');
+                span.textContent = name;
+                label.appendChild(cb);
+                label.appendChild(span);
+                row.appendChild(label);
+
+                if (isCustom) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'text-[#dd4b39] hover:text-[#c23321] text-xs px-1.5 py-0.5 rounded hover:bg-red-50 transition';
+                    delBtn.title = '刪除此自訂項目';
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+                    delBtn.addEventListener('click', () => {
+                        row.remove();
+                        updateEquipCount();
+                        showToast(`已移除配備項目「${name}」`);
+                    });
+                    row.appendChild(delBtn);
+                }
+
+                return row;
+            }
+
+            renderEquipList('equipSafetyContainer', safetyItems);
+            renderEquipList('equipMediaContainer', mediaItems);
+            renderEquipList('equipExteriorContainer', exteriorItems);
+            updateEquipCount();
+
+            // 車輛配備：全選 / 取消全選
+            document.getElementById('equipSelectAllBtn').addEventListener('click', () => {
+                document.querySelectorAll('#equipSafetyContainer input[type="checkbox"], #equipMediaContainer input[type="checkbox"], #equipExteriorContainer input[type="checkbox"]').forEach(cb => cb.checked = true);
+                updateEquipCount();
+                showToast('已全選所有車輛配備');
+            });
+            document.getElementById('equipDeselectAllBtn').addEventListener('click', () => {
+                document.querySelectorAll('#equipSafetyContainer input[type="checkbox"], #equipMediaContainer input[type="checkbox"], #equipExteriorContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+                updateEquipCount();
+                showToast('已取消全選車輛配備');
+            });
+
+            // 動態新增配備項目（預設加入外觀視覺類並自動勾選，附刪除按鈕）
+            const addEquipBtn = document.getElementById('addEquipItemBtn');
+            const newEquipInput = document.getElementById('newEquipItemInput');
+            const exteriorContainer = document.getElementById('equipExteriorContainer');
+
+            const handleAddEquip = () => {
+                const val = newEquipInput.value.trim();
+                if (!val) {
+                    showToast('請輸入新配備項目名稱', 'warning');
+                    newEquipInput.focus();
+                    return;
+                }
+                exteriorContainer.appendChild(createEquipCheckbox(val, true, true));
+                newEquipInput.value = '';
+                updateEquipCount();
+                showToast(`已新增配備項目「${val}」`);
+            };
+
+            addEquipBtn.addEventListener('click', handleAddEquip);
+            newEquipInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddEquip();
+                }
+            });
+
+            // 本車保證清單（全部預設未勾選）
+            const warrantyItems = [
+                { name: '保固引擎', note: '引擎本體在某個公里數內或是某個期間內，若有故障願意負擔所有修復費用。', checked: false },
+                { name: '保固變速箱', note: '變速箱本體在某個公里數內或是某個期間內，若有故障願意負擔所有修復費用。', checked: false },
+                { name: '保證無泡水車', note: '保證車內無入水至椅座且引擎室未泡過水。', checked: false },
+                { name: '保證無車體變造', note: '保證車身號碼或引擎號碼皆未經變造。', checked: false },
+                { name: '保證無重大事故車', note: '保證無重大事故或車體銜接。', checked: false },
+                { name: '保證里程無調表', note: '保證里程無調表，現有里程可比對原廠里程或是監理站里程查驗。', checked: false },
+                { name: '保證非營業車', note: '保證過去不曾為計程車輛。', checked: false },
+                { name: '實價刊登', note: '消費者現場購車的價格不得高於網路售價（不含規費、稅費、罰款、維修）。', checked: false },
+                { name: '實車在庫', note: '和消費者約訪看車處一定有該台車在現場。', checked: false }
+            ];
+
+            const warrantyContainer = document.getElementById('warrantyContainer');
+
+            function createWarrantyCheckbox(name, note = '', checked = false, isCustom = false) {
+                const row = document.createElement('div');
+                row.className = 'flex items-start justify-between gap-2';
+
+                const label = document.createElement('label');
+                label.className = 'flex items-start gap-2 cursor-pointer select-none leading-relaxed flex-1';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.checked = checked;
+                cb.dataset.label = name;
+                cb.className = 'w-4 h-4 mt-1 shrink-0 rounded border-gray-300 text-blue-600 focus:ring-blue-500 accent-[#0073b7]';
+                cb.addEventListener('change', updateWarrantyCount);
+                const textWrap = document.createElement('span');
+                textWrap.innerHTML = `<strong class="text-gray-800">${name}</strong>${note ? ` <span class="text-gray-500 text-xs">註:${note}</span>` : ''}`;
+                label.appendChild(cb);
+                label.appendChild(textWrap);
+                row.appendChild(label);
+
+                if (isCustom) {
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'text-[#dd4b39] hover:text-[#c23321] text-xs px-1.5 py-0.5 mt-0.5 rounded hover:bg-red-50 transition shrink-0';
+                    delBtn.title = '刪除此自訂保證項目';
+                    delBtn.innerHTML = '<i class="fa-solid fa-trash-can"></i>';
+                    delBtn.addEventListener('click', () => {
+                        row.remove();
+                        updateWarrantyCount();
+                        showToast(`已移除保證項目「${name}」`);
+                    });
+                    row.appendChild(delBtn);
+                }
+
+                return row;
+            }
+
+            warrantyItems.forEach(item => {
+                warrantyContainer.appendChild(createWarrantyCheckbox(item.name, item.note, item.checked, false));
+            });
+            updateWarrantyCount();
+
+            // 本車保證：全選 / 取消全選
+            document.getElementById('warrantySelectAllBtn').addEventListener('click', () => {
+                document.querySelectorAll('#warrantyContainer input[type="checkbox"]').forEach(cb => cb.checked = true);
+                updateWarrantyCount();
+                showToast('已全選所有本車保證項目');
+            });
+            document.getElementById('warrantyDeselectAllBtn').addEventListener('click', () => {
+                document.querySelectorAll('#warrantyContainer input[type="checkbox"]').forEach(cb => cb.checked = false);
+                updateWarrantyCount();
+                showToast('已取消全選本車保證項目');
+            });
+
+            // 動態新增保證項目
+            const addWarrantyBtn = document.getElementById('addWarrantyItemBtn');
+            const newWarrantyInput = document.getElementById('newWarrantyItemInput');
+
+            const handleAddWarranty = () => {
+                const val = newWarrantyInput.value.trim();
+                if (!val) {
+                    showToast('請輸入新保證項目名稱', 'warning');
+                    newWarrantyInput.focus();
+                    return;
+                }
+                warrantyContainer.appendChild(createWarrantyCheckbox(val, '', true, true));
+                newWarrantyInput.value = '';
+                updateWarrantyCount();
+                showToast(`已新增保證項目「${val}」`);
+            };
+
+            addWarrantyBtn.addEventListener('click', handleAddWarranty);
+            newWarrantyInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAddWarranty();
+                }
+            });
+        }
+
+        // 3. 其他項目：預設核取方塊與動態新增
+        function initOtherItems() {
+            const defaultItems = [
+                'LINEID', 'on', '同時', '名稱', '地址',
+                '週一', '週三', '週二', '週五', '週六',
+                '週四', '週日', '電話', '預約須知'
+            ];
+            const container = document.getElementById('otherItemsContainer');
+            
+            function createCheckbox(labelText) {
+                const label = document.createElement('label');
+                label.className = 'inline-flex items-center gap-1.5 cursor-pointer select-none';
+                const cb = document.createElement('input');
+                cb.type = 'checkbox';
+                cb.className = 'w-3.5 h-3.5 rounded border-gray-300 text-blue-600 focus:ring-blue-500';
+                const span = document.createElement('span');
+                span.textContent = labelText;
+                label.appendChild(cb);
+                label.appendChild(span);
+                return label;
+            }
+
+            defaultItems.forEach(item => container.appendChild(createCheckbox(item)));
+
+            const addBtn = document.getElementById('addOtherItemBtn');
+            const input = document.getElementById('newOtherItemInput');
+            
+            const handleAdd = () => {
+                const val = input.value.trim();
+                if (!val) {
+                    showToast('請輸入新項目名稱', 'warning');
+                    input.focus();
+                    return;
+                }
+                const newCb = createCheckbox(val);
+                newCb.querySelector('input').checked = true;
+                container.appendChild(newCb);
+                input.value = '';
+                showToast(`已新增項目「${val}」`);
+            };
+
+            addBtn.addEventListener('click', handleAdd);
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    handleAdd();
+                }
+            });
+        }
+
+        // 4. 圖片上傳與預覽 (最多 10 張)
+        let uploadedImages = [];
+        function initImageUpload() {
+            const input = document.getElementById('imageUploadInput');
+            const container = document.getElementById('imagePreviewContainer');
+            const badge = document.getElementById('imageCountBadge');
+
+            function updateBadge() {
+                badge.textContent = `已上傳 ${uploadedImages.length} / 10 張`;
+            }
+
+            function renderPreviews() {
+                container.innerHTML = '';
+                uploadedImages.forEach((src, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'relative group border border-gray-200 rounded overflow-hidden bg-gray-50 aspect-[4/3]';
+                    
+                    const img = document.createElement('img');
+                    img.src = src;
+                    img.className = 'w-full h-full object-cover';
+                    
+                    const delBtn = document.createElement('button');
+                    delBtn.type = 'button';
+                    delBtn.className = 'absolute top-1.5 right-1.5 bg-[#dd4b39] text-white w-6 h-6 rounded-full text-xs flex items-center justify-center shadow hover:bg-[#c23321] transition';
+                    delBtn.innerHTML = '<i class="fa-solid fa-xmark"></i>';
+                    delBtn.title = '移除圖片';
+                    delBtn.onclick = () => {
+                        uploadedImages.splice(index, 1);
+                        renderPreviews();
+                        updateBadge();
+                    };
+
+                    card.appendChild(img);
+                    card.appendChild(delBtn);
+                    container.appendChild(card);
+                });
+            }
+
+            input.addEventListener('change', (e) => {
+                const files = Array.from(e.target.files);
+                if (!files.length) return;
+
+                const remaining = 10 - uploadedImages.length;
+                if (remaining <= 0) {
+                    showToast('照片最多只能上傳 10 張', 'error');
+                    input.value = '';
+                    return;
+                }
+
+                const filesToLoad = files.slice(0, remaining);
+                if (files.length > remaining) {
+                    showToast(`超過上限，已自動略過多餘的 ${files.length - remaining} 張照片`, 'warning');
+                }
+
+                filesToLoad.forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                        uploadedImages.push(ev.target.result);
+                        renderPreviews();
+                        updateBadge();
+                    };
+                    reader.readAsDataURL(file);
+                });
+
+                input.value = '';
+            });
+        }
+
+        // 5. 成交價連動收車成本、收車以外成本動態增刪與即時加總
+        function initCostCalculations() {
+            const dealPriceInput = document.getElementById('dealPrice');
+            const acquisitionCostInput = document.getElementById('acquisitionCost');
+            const extraCostsBody = document.getElementById('extraCostsBody');
+            const extraCostsTotalInput = document.getElementById('extraCostsTotal');
+            const grandTotalCostInput = document.getElementById('grandTotalCost');
+            const addCostRowBtn = document.getElementById('addCostRowBtn');
+
+            function recalculate() {
+                const dealPrice = parseFloat(dealPriceInput.value) || 0;
+                acquisitionCostInput.value = dealPrice;
+
+                let extraTotal = 0;
+                const subtotalInputs = extraCostsBody.querySelectorAll('.cost-subtotal');
+                subtotalInputs.forEach(inp => {
+                    extraTotal += parseFloat(inp.value) || 0;
+                });
+
+                extraCostsTotalInput.value = extraTotal;
+                grandTotalCostInput.value = dealPrice + extraTotal;
+            }
+
+            dealPriceInput.addEventListener('input', recalculate);
+            extraCostsBody.addEventListener('input', (e) => {
+                if (e.target.classList.contains('cost-subtotal')) {
+                    recalculate();
+                }
+            });
+
+            extraCostsBody.addEventListener('click', (e) => {
+                const btn = e.target.closest('.delete-cost-btn');
+                if (btn) {
+                    const tr = btn.closest('tr');
+                    tr.remove();
+                    recalculate();
+                    showToast('已刪除一筆成本項目');
+                }
+            });
+
+            addCostRowBtn.addEventListener('click', () => {
+                const tr = document.createElement('tr');
+                tr.className = 'bg-[#f4f4f4]';
+                tr.innerHTML = `
+                    <td class="border border-gray-200 p-2">
+                        <input type="text" class="form-control cost-name" value="" placeholder="輸入成本項目名稱">
+                    </td>
+                    <td class="border border-gray-200 p-2">
+                        <input type="number" class="form-control cost-subtotal" value="0" min="0" placeholder="0">
+                    </td>
+                    <td class="border border-gray-200 p-2 text-center">
+                        <button type="button" class="btn-red px-3 py-1 text-xs delete-cost-btn">刪除</button>
+                    </td>
+                `;
+                extraCostsBody.appendChild(tr);
+                tr.querySelector('.cost-name').focus();
+                recalculate();
+            });
+
+            recalculate();
+        }
+
+        // 6. 底部按鈕（儲存資料、刪除確認）
+        function initActionButtons() {
+            const summaryModal = document.getElementById('saveSummaryModal');
+            const summaryContent = document.getElementById('saveSummaryContent');
+            const summaryCloseBtn = document.getElementById('saveSummaryCloseBtn');
+
+            const closeSummary = () => {
+                summaryModal.classList.add('hidden');
+                summaryModal.classList.remove('flex');
+            };
+            summaryCloseBtn.addEventListener('click', closeSummary);
+            summaryModal.addEventListener('click', (e) => {
+                if (e.target === summaryModal) closeSummary();
+            });
+
+            document.getElementById('saveDataBtn').addEventListener('click', () => {
+                const brand = document.getElementById('brand').value;
+                const model = document.getElementById('model').value;
+                if (!brand || !model) {
+                    showToast('請填寫所有必填欄位（*）', 'error');
+                    return;
+                }
+
+                const checkedEquip = Array.from(
+                    document.querySelectorAll('#equipSafetyContainer input[type="checkbox"]:checked, #equipMediaContainer input[type="checkbox"]:checked, #equipExteriorContainer input[type="checkbox"]:checked')
+                ).map(cb => cb.dataset.label);
+
+                const checkedWarranty = Array.from(
+                    document.querySelectorAll('#warrantyContainer input[type="checkbox"]:checked')
+                ).map(cb => cb.dataset.label);
+
+                summaryContent.innerHTML = `
+                    <div>
+                        <div class="font-bold text-[#0044a8] mb-1.5">已勾選車輛配備（${checkedEquip.length} 項）</div>
+                        ${checkedEquip.length
+                            ? `<div class="flex flex-wrap gap-1.5">${checkedEquip.map(name => `<span class="bg-blue-50 text-[#0073b7] border border-blue-200 px-2 py-0.5 rounded text-xs">${name}</span>`).join('')}</div>`
+                            : `<p class="text-gray-400 text-xs">未勾選任何配備項目</p>`
+                        }
+                    </div>
+                    <div class="pt-3 border-t border-gray-100">
+                        <div class="font-bold text-[#0044a8] mb-1.5">已勾選本車保證（${checkedWarranty.length} 項）</div>
+                        ${checkedWarranty.length
+                            ? `<div class="flex flex-wrap gap-1.5">${checkedWarranty.map(name => `<span class="bg-green-50 text-[#00a65a] border border-green-200 px-2 py-0.5 rounded text-xs">${name}</span>`).join('')}</div>`
+                            : `<p class="text-gray-400 text-xs">未勾選任何保證項目</p>`
+                        }
+                    </div>
+                `;
+                summaryModal.classList.remove('hidden');
+                summaryModal.classList.add('flex');
+                showToast('資料已成功儲存！', 'success');
+            });
+
+            const modal = document.getElementById('confirmModal');
+            const deleteBtn = document.getElementById('deleteDataBtn');
+            const cancelBtn = document.getElementById('confirmCancelBtn');
+            const okBtn = document.getElementById('confirmOkBtn');
+
+            deleteBtn.addEventListener('click', () => {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            });
+
+            const closeModal = () => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            };
+
+            cancelBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            okBtn.addEventListener('click', () => {
+                closeModal();
+                showToast('已模擬刪除該筆收車資料', 'error');
+            });
+        }
+
+        // Toast 訊息輔助函式
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = 'bg-[#0073b7]';
+            let icon = 'fa-circle-info';
+            if (type === 'success') { bgClass = 'bg-[#00a65a]'; icon = 'fa-circle-check'; }
+            if (type === 'warning') { bgClass = 'bg-[#f39c12]'; icon = 'fa-triangle-exclamation'; }
+            if (type === 'error') { bgClass = 'bg-[#dd4b39]'; icon = 'fa-circle-xmark'; }
+
+            toast.className = `${bgClass} text-white px-4 py-2.5 rounded shadow-md text-sm flex items-center gap-2 transition-all duration-300 pointer-events-auto`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${message}</span>`;
+            
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 2800);
+        }
+    </script>
+</body>
+</html>
